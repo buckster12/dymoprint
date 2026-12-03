@@ -52,6 +52,7 @@ struct ContentView: View {
     @State private var copies = 1
     @State private var status = ""
     @State private var printers: [String] = []
+    @State private var showFonts = false
 
     private var spec: LabelSpec {
         LabelSpec(
@@ -113,6 +114,11 @@ struct ContentView: View {
                     Picker(t("Font"), selection: $fontName) {
                         ForEach(Self.fonts, id: \.1) { Text(t($0.0)).tag($0.1) }
                     }
+                    Button(t("Choose…")) { showFonts = true }
+                        .popover(isPresented: $showFonts, arrowEdge: .bottom) {
+                            FontBrowser(fonts: Self.fonts, fontName: $fontName, sample: text,
+                                        bold: bold, t: t) { showFonts = false }
+                        }
                     Toggle(t("Bold"), isOn: $bold)
                 }
 
@@ -183,5 +189,65 @@ struct ContentView: View {
         } catch {
             status = t("Error: %@", error.localizedDescription)
         }
+    }
+}
+
+/// Popover listing all fonts rendered with the current label text.
+/// Arrow keys move the selection; the main preview updates live.
+struct FontBrowser: View {
+    let fonts: [(String, String)]
+    @Binding var fontName: String
+    let sample: String
+    let bold: Bool
+    let t: L10n
+    let done: () -> Void
+    @FocusState private var focused: Bool
+
+    private var sampleLine: String {
+        let line = sample.split(separator: "\n").first.map(String.init) ?? ""
+        return line.trimmingCharacters(in: .whitespaces).isEmpty ? "Hello Привет 123" : line
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                List(fonts, id: \.1, selection: Binding(
+                    get: { Optional(fontName) },
+                    set: { if let v = $0 { fontName = v } }
+                )) { name, id in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(t(name)).font(.caption).foregroundStyle(.secondary)
+                        Text(sampleLine)
+                            .font(Font(nsFont(id)))
+                            .lineLimit(1)
+                    }
+                    .padding(.vertical, 2)
+                    .tag(id)
+                    .id(id)
+                }
+                .focused($focused)
+                .onAppear {
+                    focused = true
+                    proxy.scrollTo(fontName, anchor: .center)
+                }
+                .onSubmit(done)
+            }
+            Divider()
+            HStack {
+                Text(t("↑ ↓ to browse, Return to choose")).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button(t("Choose")) { done() }
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(10)
+        }
+        .frame(width: 380, height: 460)
+    }
+
+    private func nsFont(_ id: String) -> NSFont {
+        var spec = LabelSpec()
+        spec.fontName = id
+        spec.bold = bold
+        return LabelRenderer.font(for: spec, size: 22)
     }
 }

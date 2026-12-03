@@ -39,5 +39,8 @@ struct L10n {
         "Sent": "Отправлено",
         "Error: %@": "Ошибка: %@",
         "mm": "мм",
+        "Choose…": "Выбрать…",
+        "Choose": "Выбрать",
+        "↑ ↓ to browse, Return to choose": "↑ ↓ — листать, Return — выбрать",
     ]
 }
