@@ -42,12 +42,12 @@ struct ContentView: View {
     @AppStorage("printer") private var printer = CUPS.defaultPrinter
 
     @State private var text = "Hello"
-    @State private var autoSize = true
-    @State private var fontSize: Double = 20
-    @State private var fontName = ".AppleSystemUIFont"
-    @State private var alignment = 1   // 0 left, 1 center, 2 right
-    @State private var paddingMM: Double = 2
-    @State private var fixedLengthMM: Double = 0
+    @AppStorage("autoSize") private var autoSize = true
+    @AppStorage("fontSize") private var fontSize: Double = 20
+    @AppStorage("fontName") private var fontName = ".AppleSystemUIFont"
+    @AppStorage("alignment") private var alignment = 1   // 0 left, 1 center, 2 right
+    @AppStorage("paddingMM") private var paddingMM: Double = 2
+    @AppStorage("fixedLengthMM") private var fixedLengthMM: Double = 0
     @State private var copies = 1
     @State private var status = ""
     @State private var printers: [String] = []
