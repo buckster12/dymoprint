@@ -6,7 +6,6 @@ enum Tape: Int, CaseIterable, Identifiable {
     case mm6 = 6, mm9 = 9, mm12 = 12, mm19 = 19, mm24 = 24
 
     var id: Int { rawValue }
-    var title: String { "\(rawValue) мм" }
 
     /// `MediaType` option value for CUPS.
     var mediaType: String { rawValue < 10 ? "0\(rawValue)mm" : "\(rawValue)mm" }

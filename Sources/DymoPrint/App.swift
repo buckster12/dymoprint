@@ -29,7 +29,7 @@ struct DymoPrintApp: App {
     var body: some Scene {
         WindowGroup("DymoPrint") {
             ContentView()
-                .frame(minWidth: 560, minHeight: 460)
+                .frame(minWidth: 560, minHeight: 540)
         }
         .windowResizability(.contentMinSize)
     }
@@ -48,6 +48,7 @@ struct ContentView: View {
     @AppStorage("alignment") private var alignment = 1   // 0 left, 1 center, 2 right
     @AppStorage("paddingMM") private var paddingMM: Double = 2
     @AppStorage("fixedLengthMM") private var fixedLengthMM: Double = 0
+    @AppStorage("lang") private var langRaw = Lang.en.rawValue
     @State private var copies = 1
     @State private var status = ""
     @State private var printers: [String] = []
@@ -67,8 +68,10 @@ struct ContentView: View {
         )
     }
 
+    private var t: L10n { L10n(lang: Lang(rawValue: langRaw) ?? .en) }
+
     private static let fonts: [(String, String)] = [
-        ("Системный", ".AppleSystemUIFont"),
+        ("System", ".AppleSystemUIFont"),
         ("Helvetica", "Helvetica"),
         ("Arial", "Arial"),
         ("Menlo", "Menlo"),
@@ -87,42 +90,48 @@ struct ContentView: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(.quaternary))
 
             Form {
-                Picker("Лента", selection: $tapeRaw) {
-                    ForEach(Tape.allCases) { Text($0.title).tag($0.rawValue) }
+                Picker(t("Tape"), selection: $tapeRaw) {
+                    ForEach(Tape.allCases) { Text("\($0.rawValue) \(t("mm"))").tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
 
                 HStack {
-                    Picker("Шрифт", selection: $fontName) {
-                        ForEach(Self.fonts, id: \.1) { Text($0.0).tag($0.1) }
+                    Picker(t("Font"), selection: $fontName) {
+                        ForEach(Self.fonts, id: \.1) { Text(t($0.0)).tag($0.1) }
                     }
-                    Toggle("Жирный", isOn: $bold)
+                    Toggle(t("Bold"), isOn: $bold)
                 }
 
                 HStack {
-                    Toggle("Авторазмер", isOn: $autoSize)
+                    Toggle(t("Auto size"), isOn: $autoSize)
                     Slider(value: $fontSize, in: 4...60, step: 1)
                         .disabled(autoSize)
                     Text("\(Int(LabelRenderer.effectiveFontSize(s))) pt")
                         .monospacedDigit().frame(width: 50, alignment: .trailing)
                 }
 
-                Picker("Выравнивание", selection: $alignment) {
-                    Text("Слева").tag(0); Text("Центр").tag(1); Text("Справа").tag(2)
+                Picker(t("Alignment"), selection: $alignment) {
+                    Text(t("Left")).tag(0); Text(t("Center")).tag(1); Text(t("Right")).tag(2)
                 }
                 .pickerStyle(.segmented)
 
                 HStack {
-                    Stepper("Поля: \(Int(paddingMM)) мм", value: $paddingMM, in: 0...30)
+                    Stepper(t("Margins: %@ mm", "\(Int(paddingMM))"), value: $paddingMM, in: 0...30)
                     Spacer()
-                    Stepper(fixedLengthMM == 0 ? "Длина: авто" : "Длина: \(Int(fixedLengthMM)) мм",
+                    Stepper(fixedLengthMM == 0 ? t("Length: auto") : t("Length: %@ mm", "\(Int(fixedLengthMM))"),
                             value: $fixedLengthMM, in: 0...300, step: 5)
                 }
 
-                Toggle("Перевернуть на 180°", isOn: $flip)
+                Toggle(t("Rotate 180°"), isOn: $flip)
+
+                Picker(t("Language"), selection: $langRaw) {
+                    ForEach(Lang.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 260)
             }
 
-            GroupBox("Превью · \(String(format: "%.0f", size.width / Units.pointsPerMM)) мм + поля принтера") {
+            GroupBox(t("Preview · %@ mm + printer margins", String(format: "%.0f", size.width / Units.pointsPerMM))) {
                 ScrollView(.horizontal) {
                     Image(nsImage: LabelRenderer.previewImage(s))
                         .interpolation(.high)
@@ -136,13 +145,13 @@ struct ContentView: View {
             }
 
             HStack {
-                Picker("Принтер", selection: $printer) {
+                Picker(t("Printer"), selection: $printer) {
                     ForEach(printers.isEmpty ? [printer] : printers, id: \.self) { Text($0).tag($0) }
                 }
                 .frame(maxWidth: 300)
-                Stepper("Копий: \(copies)", value: $copies, in: 1...50)
+                Stepper(t("Copies: %@", "\(copies)"), value: $copies, in: 1...50)
                 Spacer()
-                Button("Печать") { doPrint() }
+                Button(t("Print")) { doPrint() }
                     .keyboardShortcut("p", modifiers: .command)
                     .buttonStyle(.borderedProminent)
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -156,9 +165,9 @@ struct ContentView: View {
     private func doPrint() {
         do {
             let out = try CUPS.print(spec, printer: printer, copies: copies)
-            status = out.isEmpty ? "Отправлено" : out
+            status = out.isEmpty ? t("Sent") : out
         } catch {
-            status = "Ошибка: \(error.localizedDescription)"
+            status = t("Error: %@", error.localizedDescription)
         }
     }
 }

@@ -2,53 +2,56 @@
 
 # DymoPrint
 
-Маленькое macOS-приложение для печати наклеек на **DYMO LabelManager 500TS** через CUPS.
+[Русская версия](README.ru.md)
 
-Зачем: родная DYMO Connect не видит принтер, а печать через системную очередь CUPS работает.
-DymoPrint просто рисует наклейку нужного размера и отправляет её в `lp` — без DYMO Connect и её веб-сервиса.
+A tiny macOS app for printing labels on a **DYMO LabelManager 500TS** through CUPS.
 
-![Скриншот](docs/screenshot.png)
+Why: the official DYMO Connect app doesn't see the printer, but printing through the system CUPS queue works.
+DymoPrint just renders a correctly sized label and sends it to `lp` — no DYMO Connect, no DYMO web service.
 
-## Возможности
+![Screenshot](docs/screenshot.png)
 
-- Текст в одну или несколько строк
-- Ленты D1: 6 / 9 / 12 / 19 / 24 мм
-- Шрифт, жирный, авторазмер под ширину ленты (или ручной размер)
-- Выравнивание, поля по краям, фиксированная или автоматическая длина
-- Переворот на 180°, количество копий, выбор CUPS-принтера
-- Живое превью, печать по ⌘P
-- Настройки запоминаются между запусками
+## Features
 
-## Требования
+- Single- or multi-line text
+- D1 tapes: 6 / 9 / 12 / 19 / 24 mm
+- Font, bold, auto size to fit the tape width (or manual size)
+- Alignment, end margins, fixed or automatic length
+- Rotate 180°, number of copies, CUPS printer selection
+- Live preview, print with ⌘P
+- Settings are remembered between launches
+- English and Russian UI (English by default)
+
+## Requirements
 
 - macOS 14+
-- Принтер добавлен в «Принтеры и сканеры» (очередь `DYMO_LabelManager_500TS`), установлен драйвер DYMO (`/Library/Printers/DYMO`)
-- Xcode / Swift 6 для сборки
+- Printer added in System Settings → Printers & Scanners (queue `DYMO_LabelManager_500TS`), DYMO driver installed (`/Library/Printers/DYMO`)
+- Xcode / Swift 6 to build
 
-## Сборка и запуск
+## Build and run
 
-    ./build-app.sh                       # собирает DymoPrint.app
-    cp -R DymoPrint.app /Applications/   # установить
+    ./build-app.sh                       # builds DymoPrint.app
+    cp -R DymoPrint.app /Applications/   # install
 
-    swift run                            # или запустить из исходников
+    swift run                            # or run from source
 
-## Как это работает
+## How it works
 
-Наклейка рендерится в PDF, где ширина страницы — печатная полоса ленты, а высота — длина наклейки,
-и печатается командой
+The label is rendered into a PDF whose page width is the printable band of the tape and whose height
+is the label length, then printed with
 
     lp -d DYMO_LabelManager_500TS -o MediaType=12mm -o PageSize=Custom.25.6x164.0 label.pdf
 
-Размеры взяты из `/etc/cups/ppd/DYMO_LabelManager_500TS.ppd`: ширина custom-страницы равна печатной
-полосе (14.4 / 20 / 25.6 / 40 / 51.2 pt для 6–24 мм), длина — до 12800 pt. Принтер сам добавляет ~10 мм
-ракорда с каждого края.
+Sizes come from `/etc/cups/ppd/DYMO_LabelManager_500TS.ppd`: the custom page width equals the printable
+band (14.4 / 20 / 25.6 / 40 / 51.2 pt for 6–24 mm tape), length up to 12800 pt. The printer adds
+about 10 mm of leader at each end.
 
-Отладка без печати:
+Debug without printing:
 
-    .build/debug/DymoPrint --pdf out.pdf 12 "текст"
+    .build/debug/DymoPrint --pdf out.pdf 12 "text"
 
-Иконка рисуется скриптом: `swift icon/make-icon.swift icon/icon-1024.png`, из PNG собирается `icon/AppIcon.icns`.
+The icon is drawn by a script: `swift icon/make-icon.swift icon/icon-1024.png`; `icon/AppIcon.icns` is built from that PNG.
 
-## Лицензия
+## License
 
-MIT — см. [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
