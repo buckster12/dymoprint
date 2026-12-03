@@ -1,8 +1,14 @@
 import AppKit
 import SwiftUI
 
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
 @main
 struct DymoPrintApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     init() {
         // Debug: `DymoPrint --pdf out.pdf <tape-mm> <text>` renders without printing.
         let args = CommandLine.arguments
