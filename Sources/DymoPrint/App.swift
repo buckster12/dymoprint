@@ -73,11 +73,25 @@ struct ContentView: View {
     private static let fonts: [(String, String)] = [
         ("System", ".AppleSystemUIFont"),
         ("Helvetica", "Helvetica"),
+        ("Helvetica Neue", "Helvetica Neue"),
         ("Arial", "Arial"),
+        ("Arial Black", "Arial Black"),
+        ("Verdana", "Verdana"),
+        ("Gill Sans", "Gill Sans"),
+        ("PT Sans", "PT Sans"),
+        ("Avenir Next", "Avenir Next"),
+        ("Avenir Next Condensed", "Avenir Next Condensed"),
+        ("DIN Condensed", "DIN Condensed"),
+        ("Impact", "Impact"),
+        ("Futura", "Futura"),
+        ("Georgia", "Georgia"),
+        ("Times", "Times New Roman"),
+        ("Rockwell", "Rockwell"),
+        ("American Typewriter", "American Typewriter"),
+        ("Marker Felt", "Marker Felt"),
         ("Menlo", "Menlo"),
         ("Courier", "Courier"),
-        ("Times", "Times New Roman"),
-        ("Avenir Next", "Avenir Next"),
+        ("Courier New", "Courier New"),
     ]
 
     var body: some View {
