@@ -11,6 +11,8 @@
     swift run                # из исходников
     ./build-app.sh           # собрать DymoPrint.app
 
+Иконка: `swift icon/make-icon.swift icon/icon-1024.png`, затем .icns генерируется из PNG (см. icon/).
+
 Отладка без печати: `.build/debug/DymoPrint --pdf out.pdf 12 "текст"`.
 
 Размеры взяты из `/etc/cups/ppd/DYMO_LabelManager_500TS.ppd`: ширина custom-страницы = печатная полоса
